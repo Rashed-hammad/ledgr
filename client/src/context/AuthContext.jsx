@@ -1,0 +1,43 @@
+import { createContext, useContext, useState } from "react";
+import * as authApi from "../api/auth";
+import { getToken, getUser, setAuth, clearAuth } from "../api/authStorage";
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [token, setToken] = useState(() => getToken());
+  const [user, setUser] = useState(() => getUser());
+
+  async function login(credentials) {
+    const data = await authApi.login(credentials);
+    setAuth(data);
+    setToken(data.token);
+    setUser(data.user);
+    return data;
+  }
+
+  async function signup(payload) {
+    const data = await authApi.signup(payload);
+    setAuth(data);
+    setToken(data.token);
+    setUser(data.user);
+    return data;
+  }
+
+  function logout() {
+    clearAuth();
+    setToken(null);
+    setUser(null);
+  }
+
+  const value = { user, token, isAuthenticated: !!token, login, signup, logout };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return ctx;
+}
