@@ -4,7 +4,8 @@ import {
   listAccounts,
   createAccount,
   updateAccount,
-  deleteAccount,
+  archiveAccount,
+  unarchiveAccount,
 } from "../controllers/accountController.js";
 
 const router = Router();
@@ -14,6 +15,7 @@ router.use(requireAuth);
 router.get("/", listAccounts);
 router.post("/", createAccount);
 router.put("/:id", updateAccount);
-router.delete("/:id", deleteAccount);
+router.patch("/:id/archive", archiveAccount);
+router.patch("/:id/unarchive", unarchiveAccount);
 
 export default router;

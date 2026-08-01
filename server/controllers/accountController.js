@@ -1,7 +1,11 @@
 import Account from "../models/Account.js";
 
 export async function listAccounts(req, res) {
-  const accounts = await Account.find({ user: req.userId }).sort({ createdAt: 1 });
+  const includeArchived = req.query.includeArchived === "true";
+  const filter = { user: req.userId };
+  if (!includeArchived) filter.archived = false;
+
+  const accounts = await Account.find(filter).sort({ createdAt: 1 });
   res.json(accounts);
 }
 
@@ -36,10 +40,21 @@ export async function updateAccount(req, res) {
   res.json(account);
 }
 
-export async function deleteAccount(req, res) {
-  const account = await Account.findOneAndDelete({ _id: req.params.id, user: req.userId });
+async function setAccountArchived(req, res, archived) {
+  const account = await Account.findOne({ _id: req.params.id, user: req.userId });
   if (!account) {
     return res.status(404).json({ error: "Account not found" });
   }
-  res.status(204).send();
+
+  account.archived = archived;
+  await account.save();
+  res.json(account);
+}
+
+export function archiveAccount(req, res) {
+  return setAccountArchived(req, res, true);
+}
+
+export function unarchiveAccount(req, res) {
+  return setAccountArchived(req, res, false);
 }
