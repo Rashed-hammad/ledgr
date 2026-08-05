@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import AppShell from "../components/AppShell";
 import Modal from "../components/Modal";
+import ConfirmDialog from "../components/ConfirmDialog";
 import TransactionForm from "../components/transactions/TransactionForm";
 import TransactionRow from "../components/transactions/TransactionRow";
 import * as transactionsApi from "../api/transactions";
@@ -26,6 +27,7 @@ export default function Transactions() {
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [filterType, setFilterType] = useState("all");
   const [filterAccount, setFilterAccount] = useState("all");
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   useEffect(() => {
     loadAll();
@@ -116,10 +118,10 @@ export default function Transactions() {
     closeModal();
   }
 
-  async function handleDelete(transaction) {
-    if (!window.confirm(`Delete "${transaction.description}"?`)) return;
-    await transactionsApi.deleteTransaction(transaction._id);
-    setTransactions((prev) => prev.filter((t) => t._id !== transaction._id));
+  async function confirmDelete() {
+    await transactionsApi.deleteTransaction(pendingDelete._id);
+    setTransactions((prev) => prev.filter((t) => t._id !== pendingDelete._id));
+    setPendingDelete(null);
   }
 
   return (
@@ -214,7 +216,7 @@ export default function Transactions() {
               accountsById={accountsById}
               categoriesById={categoriesById}
               onEdit={openEditModal}
-              onDelete={handleDelete}
+              onDelete={setPendingDelete}
             />
           ))}
         </div>
@@ -234,6 +236,17 @@ export default function Transactions() {
             submitLabel={modalMode === "add" ? "Add transaction" : "Save changes"}
           />
         </Modal>
+      )}
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Delete transaction"
+          message={`Delete "${pendingDelete.description}"? This can't be undone.`}
+          confirmLabel="Delete"
+          danger
+          onConfirm={confirmDelete}
+          onCancel={() => setPendingDelete(null)}
+        />
       )}
     </AppShell>
   );
