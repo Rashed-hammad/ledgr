@@ -18,6 +18,10 @@ const TEST_USER = {
 
 const DEFAULT_CATEGORIES = [
   { name: "Salary", type: "income" },
+  { name: "Freelance", type: "income" },
+  { name: "Investments", type: "income" },
+  { name: "Gifts", type: "income" },
+  { name: "Other Income", type: "income" },
   { name: "Groceries", type: "expense" },
   { name: "Dining Out", type: "expense" },
   { name: "Transportation", type: "expense" },
