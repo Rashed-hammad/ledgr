@@ -1,7 +1,10 @@
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Wallet, Receipt, Target, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
+import BudgetAlerts from "./BudgetAlerts";
+import * as budgetsApi from "../api/budgets";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -9,6 +12,8 @@ const NAV_ITEMS = [
   { to: "/transactions", label: "Transactions", icon: Receipt },
   { to: "/budgets", label: "Budgets", icon: Target },
 ];
+
+const now = new Date();
 
 function initials(name) {
   return (name || "")
@@ -36,6 +41,22 @@ function tabLinkClass({ isActive }) {
 export default function AppShell({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [budgets, setBudgets] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    budgetsApi
+      .listBudgets({ month: now.getMonth() + 1, year: now.getFullYear() })
+      .then((data) => {
+        if (!cancelled) setBudgets(data);
+      })
+      .catch(() => {
+        if (!cancelled) setBudgets([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function handleLogout() {
     logout();
@@ -45,8 +66,9 @@ export default function AppShell({ children }) {
   return (
     <div className="min-h-screen bg-anti-flash-white">
       <aside className="hidden md:fixed md:inset-y-0 md:flex md:w-60 md:flex-col md:border-r md:border-pistachio/50 md:bg-white">
-        <div className="px-6 py-6">
+        <div className="flex items-center justify-between px-6 py-6">
           <Logo />
+          <BudgetAlerts budgets={budgets} />
         </div>
 
         <nav className="flex-1 space-y-1 px-3">
@@ -81,13 +103,16 @@ export default function AppShell({ children }) {
       <div className="md:pl-60">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-pistachio/50 bg-white/80 px-4 py-3 backdrop-blur md:hidden">
           <Logo size="sm" />
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="text-sm font-medium text-stone transition hover:text-rich-black"
-          >
-            Log out
-          </button>
+          <div className="flex items-center gap-1">
+            <BudgetAlerts budgets={budgets} />
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-sm font-medium text-stone transition hover:text-rich-black"
+            >
+              Log out
+            </button>
+          </div>
         </header>
 
         <main className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:py-10 md:pb-10">
