@@ -1,4 +1,27 @@
+import mongoose from "mongoose";
 import Account from "../models/Account.js";
+import Transaction from "../models/Transaction.js";
+
+async function computeBalance(userId, accountId, startingBalance) {
+  const uid = new mongoose.Types.ObjectId(userId);
+  const aid = new mongoose.Types.ObjectId(accountId);
+
+  const outgoing = await Transaction.aggregate([
+    { $match: { user: uid, account: aid } },
+    { $group: { _id: "$type", total: { $sum: "$amount" } } },
+  ]);
+  const [incomingTransfer] = await Transaction.aggregate([
+    { $match: { user: uid, type: "transfer", toAccount: aid } },
+    { $group: { _id: null, total: { $sum: "$amount" } } },
+  ]);
+
+  const income = outgoing.find((r) => r._id === "income")?.total ?? 0;
+  const expense = outgoing.find((r) => r._id === "expense")?.total ?? 0;
+  const transferOut = outgoing.find((r) => r._id === "transfer")?.total ?? 0;
+  const transferIn = incomingTransfer?.total ?? 0;
+
+  return startingBalance + income - expense - transferOut + transferIn;
+}
 
 export async function listAccounts(req, res) {
   const includeArchived = req.query.includeArchived === "true";
@@ -6,11 +29,17 @@ export async function listAccounts(req, res) {
   if (!includeArchived) filter.archived = false;
 
   const accounts = await Account.find(filter).sort({ createdAt: 1 });
-  res.json(accounts);
+  const withBalance = await Promise.all(
+    accounts.map(async (account) => {
+      const balance = await computeBalance(req.userId, account._id, account.startingBalance);
+      return { ...account.toObject(), balance };
+    }),
+  );
+  res.json(withBalance);
 }
 
 export async function createAccount(req, res) {
-  const { name, type, balance } = req.body;
+  const { name, type, startingBalance } = req.body;
 
   if (!name || !type) {
     return res.status(400).json({ error: "name and type are required" });
@@ -20,9 +49,9 @@ export async function createAccount(req, res) {
     user: req.userId,
     name,
     type,
-    balance: balance ?? 0,
+    startingBalance: startingBalance ?? 0,
   });
-  res.status(201).json(account);
+  res.status(201).json({ ...account.toObject(), balance: account.startingBalance });
 }
 
 export async function updateAccount(req, res) {
@@ -31,13 +60,14 @@ export async function updateAccount(req, res) {
     return res.status(404).json({ error: "Account not found" });
   }
 
-  const { name, type, balance } = req.body;
+  const { name, type, startingBalance } = req.body;
   if (name !== undefined) account.name = name;
   if (type !== undefined) account.type = type;
-  if (balance !== undefined) account.balance = balance;
+  if (startingBalance !== undefined) account.startingBalance = startingBalance;
 
   await account.save();
-  res.json(account);
+  const balance = await computeBalance(req.userId, account._id, account.startingBalance);
+  res.json({ ...account.toObject(), balance });
 }
 
 async function setAccountArchived(req, res, archived) {
@@ -48,7 +78,8 @@ async function setAccountArchived(req, res, archived) {
 
   account.archived = archived;
   await account.save();
-  res.json(account);
+  const balance = await computeBalance(req.userId, account._id, account.startingBalance);
+  res.json({ ...account.toObject(), balance });
 }
 
 export function archiveAccount(req, res) {

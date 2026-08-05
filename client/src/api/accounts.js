@@ -4,12 +4,14 @@ export function listAccounts({ includeArchived = false } = {}) {
   return apiClient.get("/accounts", { params: { includeArchived } }).then((res) => res.data);
 }
 
-export function createAccount({ name, type, balance }) {
-  return apiClient.post("/accounts", { name, type, balance }).then((res) => res.data);
+export function createAccount({ name, type, startingBalance }) {
+  return apiClient.post("/accounts", { name, type, startingBalance }).then((res) => res.data);
 }
 
-export function updateAccount(id, { name, type, balance }) {
-  return apiClient.put(`/accounts/${id}`, { name, type, balance }).then((res) => res.data);
+export function updateAccount(id, { name, type, startingBalance }) {
+  return apiClient
+    .put(`/accounts/${id}`, { name, type, startingBalance })
+    .then((res) => res.data);
 }
 
 export function archiveAccount(id) {

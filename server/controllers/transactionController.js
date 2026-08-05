@@ -4,7 +4,7 @@ export async function listTransactions(req, res) {
   const { account, category, type, from, to } = req.query;
 
   const filter = { user: req.userId };
-  if (account) filter.account = account;
+  if (account) filter.$or = [{ account }, { toAccount: account }];
   if (category) filter.category = category;
   if (type) filter.type = type;
   if (from || to) {
@@ -18,22 +18,42 @@ export async function listTransactions(req, res) {
 }
 
 export async function createTransaction(req, res) {
-  const { account, amount, type, description, category, date, isRecurring, notes, source, receiptImageUrl } =
-    req.body;
+  const {
+    account,
+    toAccount,
+    amount,
+    type,
+    description,
+    category,
+    date,
+    isRecurring,
+    notes,
+    source,
+    receiptImageUrl,
+  } = req.body;
 
-  if (!account || amount === undefined || !type || !description || !category || !date) {
+  if (!account || amount === undefined || !type || !description || !date) {
     return res
       .status(400)
-      .json({ error: "account, amount, type, description, category, and date are required" });
+      .json({ error: "account, amount, type, description, and date are required" });
+  }
+
+  if (type === "transfer") {
+    if (!toAccount || toAccount === account) {
+      return res.status(400).json({ error: "toAccount is required and must differ from account" });
+    }
+  } else if (!category) {
+    return res.status(400).json({ error: "category is required" });
   }
 
   const transaction = await Transaction.create({
     user: req.userId,
     account,
+    toAccount: type === "transfer" ? toAccount : undefined,
     amount,
     type,
     description,
-    category,
+    category: type === "transfer" ? undefined : category,
     date,
     isRecurring,
     notes,
@@ -51,6 +71,7 @@ export async function updateTransaction(req, res) {
 
   const fields = [
     "account",
+    "toAccount",
     "amount",
     "type",
     "description",

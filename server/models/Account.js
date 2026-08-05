@@ -18,7 +18,7 @@ const accountSchema = new mongoose.Schema(
       ],
       required: true,
     },
-    balance: { type: Number, required: true, default: 0 },
+    startingBalance: { type: Number, required: true, default: 0 },
     archived: { type: Boolean, default: false },
   },
   { timestamps: true },

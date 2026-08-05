@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { ACCOUNT_TYPES } from "../../constants/accountTypes";
+import { formatCurrency } from "../../utils/currency";
 
 export default function AccountForm({ initialValues, onSubmit, onCancel, submitLabel }) {
   const [name, setName] = useState(initialValues?.name || "");
   const [type, setType] = useState(initialValues?.type || "cash");
-  const [balance, setBalance] = useState(
-    initialValues?.balance !== undefined ? String(initialValues.balance) : "0",
+  const [startingBalance, setStartingBalance] = useState(
+    initialValues?.startingBalance !== undefined ? String(initialValues.startingBalance) : "0",
   );
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -15,7 +16,11 @@ export default function AccountForm({ initialValues, onSubmit, onCancel, submitL
     setError("");
     setSubmitting(true);
     try {
-      await onSubmit({ name: name.trim(), type, balance: Number(balance) || 0 });
+      await onSubmit({
+        name: name.trim(),
+        type,
+        startingBalance: Number(startingBalance) || 0,
+      });
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong");
       setSubmitting(false);
@@ -60,17 +65,27 @@ export default function AccountForm({ initialValues, onSubmit, onCancel, submitL
       </select>
 
       <label htmlFor="account-balance" className="mb-1.5 block text-sm font-medium text-rich-black">
-        Balance
+        Starting balance
       </label>
       <input
         id="account-balance"
         type="number"
         step="0.01"
-        value={balance}
-        onChange={(e) => setBalance(e.target.value)}
+        value={startingBalance}
+        onChange={(e) => setStartingBalance(e.target.value)}
         placeholder="0.00"
-        className="mb-6 w-full rounded-lg border border-pistachio/70 bg-white px-3.5 py-2.5 text-sm text-rich-black placeholder:text-stone outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
+        className="w-full rounded-lg border border-pistachio/70 bg-white px-3.5 py-2.5 text-sm text-rich-black placeholder:text-stone outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
       />
+      <p className="mb-6 mt-1.5 text-xs text-stone">
+        The balance before any transactions were logged here. Current balance updates
+        automatically as you add transactions.
+        {initialValues?.balance !== undefined && (
+          <>
+            {" "}
+            Current balance: <span className="font-semibold">{formatCurrency(initialValues.balance)}</span>.
+          </>
+        )}
+      </p>
 
       <div className="flex gap-3">
         <button

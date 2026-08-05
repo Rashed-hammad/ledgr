@@ -1,11 +1,12 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Wallet, LogOut } from "lucide-react";
+import { LayoutDashboard, Wallet, Receipt, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/accounts", label: "Accounts", icon: Wallet },
+  { to: "/transactions", label: "Transactions", icon: Receipt },
 ];
 
 function initials(name) {

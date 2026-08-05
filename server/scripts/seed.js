@@ -51,9 +51,9 @@ async function seed() {
   const categoryByName = Object.fromEntries(categories.map((c) => [c.name, c]));
 
   const [cash, creditCard, savings] = await Account.insertMany([
-    { user: user._id, name: "Cash", type: "cash", balance: 250 },
-    { user: user._id, name: "Personal Credit Card", type: "credit", balance: -430.5 },
-    { user: user._id, name: "Savings", type: "savings", balance: 5000 },
+    { user: user._id, name: "Cash", type: "cash", startingBalance: 250 },
+    { user: user._id, name: "Personal Credit Card", type: "credit", startingBalance: -430.5 },
+    { user: user._id, name: "Savings", type: "savings", startingBalance: 5000 },
   ]);
 
   const now = new Date();
