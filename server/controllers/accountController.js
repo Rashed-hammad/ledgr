@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Account from "../models/Account.js";
 import Transaction from "../models/Transaction.js";
 
-async function computeBalance(userId, accountId, startingBalance) {
+export async function computeBalance(userId, accountId, startingBalance) {
   const uid = new mongoose.Types.ObjectId(userId);
   const aid = new mongoose.Types.ObjectId(accountId);
 

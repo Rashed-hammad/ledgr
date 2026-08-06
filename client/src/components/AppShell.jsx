@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Wallet, Receipt, Target, LogOut } from "lucide-react";
+import { LayoutDashboard, Wallet, Receipt, Target, Sparkles, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
 import BudgetAlerts from "./BudgetAlerts";
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: "/accounts", label: "Accounts", icon: Wallet },
   { to: "/transactions", label: "Transactions", icon: Receipt },
   { to: "/budgets", label: "Budgets", icon: Target },
+  { to: "/chat", label: "Ask Ledgr", icon: Sparkles },
 ];
 
 const now = new Date();

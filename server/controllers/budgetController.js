@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Budget from "../models/Budget.js";
 import Transaction from "../models/Transaction.js";
 
-async function computeSpent(userId, categoryId, month, year) {
+export async function computeSpent(userId, categoryId, month, year) {
   const start = new Date(year, month - 1, 1);
   const end = new Date(year, month, 1);
 

@@ -8,6 +8,7 @@ import categoryRouter from "./routes/categories.js";
 import accountRouter from "./routes/accounts.js";
 import transactionRouter from "./routes/transactions.js";
 import budgetRouter from "./routes/budgets.js";
+import chatRouter from "./routes/chat.js";
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ app.use("/api/categories", categoryRouter);
 app.use("/api/accounts", accountRouter);
 app.use("/api/transactions", transactionRouter);
 app.use("/api/budgets", budgetRouter);
+app.use("/api/chat", chatRouter);
 
 const PORT = process.env.PORT || 3000;
 
