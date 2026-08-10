@@ -1,0 +1,7 @@
+import apiClient from "./client";
+
+export function getNetWorthHistory({ months = 6 } = {}) {
+  return apiClient
+    .get("/dashboard/net-worth-history", { params: { months } })
+    .then((res) => res.data);
+}

@@ -24,24 +24,30 @@ export default function BudgetCard({ budget, onEdit, onDelete }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => onEdit(budget)}
-            title="Edit"
-            className="rounded-lg p-2 text-stone transition hover:bg-anti-flash-white hover:text-rich-black"
-          >
-            <Pencil className="h-4 w-4" strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onDelete(budget)}
-            title="Delete"
-            className="rounded-lg p-2 text-stone transition hover:bg-anti-flash-white hover:text-red-600"
-          >
-            <Trash2 className="h-4 w-4" strokeWidth={1.8} />
-          </button>
-        </div>
+        {(onEdit || onDelete) && (
+          <div className="flex items-center gap-1">
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(budget)}
+                title="Edit"
+                className="rounded-lg p-2 text-stone transition hover:bg-anti-flash-white hover:text-rich-black"
+              >
+                <Pencil className="h-4 w-4" strokeWidth={1.8} />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(budget)}
+                title="Delete"
+                className="rounded-lg p-2 text-stone transition hover:bg-anti-flash-white hover:text-red-600"
+              >
+                <Trash2 className="h-4 w-4" strokeWidth={1.8} />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-anti-flash-white">

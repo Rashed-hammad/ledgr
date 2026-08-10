@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { formatCurrency } from "../utils/currency";
+import { getAtRiskBudgets } from "../utils/budgets";
 
 export default function BudgetAlerts({ budgets }) {
   const [open, setOpen] = useState(false);
@@ -16,9 +17,7 @@ export default function BudgetAlerts({ budgets }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [open]);
 
-  const atRiskBudgets = budgets
-    .filter((b) => b.monthlyLimit > 0 && b.spent / b.monthlyLimit >= 0.9)
-    .sort((a, b) => b.spent / b.monthlyLimit - a.spent / a.monthlyLimit);
+  const atRiskBudgets = getAtRiskBudgets(budgets);
 
   return (
     <div className="relative" ref={panelRef}>
