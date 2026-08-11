@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Account from "../models/Account.js";
 import Transaction from "../models/Transaction.js";
+import Category from "../models/Category.js";
 
 function sumByType(rows) {
   return {
@@ -70,4 +71,35 @@ export async function getNetWorthHistory(req, res) {
   const months = Math.min(Math.max(Number(req.query.months) || 6, 1), 24);
   const history = await computeNetWorthHistory(req.userId, months);
   res.json({ months: history });
+}
+
+export async function computeCategoryBreakdown(userId, month, year) {
+  const uid = new mongoose.Types.ObjectId(userId);
+  const start = new Date(year, month - 1, 1);
+  const startOfNextMonth = new Date(year, month, 1);
+  const now = new Date();
+  const end = startOfNextMonth < now ? startOfNextMonth : now;
+
+  const rows = await Transaction.aggregate([
+    { $match: { user: uid, type: "expense", date: { $gte: start, $lt: end } } },
+    { $group: { _id: "$category", total: { $sum: "$amount" } } },
+    { $sort: { total: -1 } },
+  ]);
+
+  const categoryDocs = await Category.find({ _id: { $in: rows.map((r) => r._id) } });
+  const nameById = Object.fromEntries(categoryDocs.map((c) => [String(c._id), c.name]));
+
+  return rows.map((r) => ({
+    categoryId: r._id,
+    name: nameById[String(r._id)] || "Uncategorized",
+    total: r.total,
+  }));
+}
+
+export async function getCategoryBreakdown(req, res) {
+  const now = new Date();
+  const month = Number(req.query.month) || now.getMonth() + 1;
+  const year = Number(req.query.year) || now.getFullYear();
+  const categories = await computeCategoryBreakdown(req.userId, month, year);
+  res.json({ categories });
 }

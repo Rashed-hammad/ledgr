@@ -6,6 +6,7 @@ import AppShell from "../components/AppShell";
 import StatCard from "../components/dashboard/StatCard";
 import NetWorthChart from "../components/dashboard/NetWorthChart";
 import CashFlowChart from "../components/dashboard/CashFlowChart";
+import CategoryBreakdownChart from "../components/dashboard/CategoryBreakdownChart";
 import OverspendAlerts from "../components/dashboard/OverspendAlerts";
 import BudgetCard from "../components/budgets/BudgetCard";
 import * as dashboardApi from "../api/dashboard";
@@ -24,6 +25,7 @@ const now = new Date();
 export default function Dashboard() {
   const { user } = useAuth();
   const [months, setMonths] = useState([]);
+  const [categoryBreakdown, setCategoryBreakdown] = useState([]);
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,11 +41,13 @@ export default function Dashboard() {
       setLoading(true);
       setError("");
       try {
-        const [history, budgetsData] = await Promise.all([
+        const [history, breakdown, budgetsData] = await Promise.all([
           dashboardApi.getNetWorthHistory({ months: 6 }),
+          dashboardApi.getCategoryBreakdown(),
           budgetsApi.listBudgets({ month: now.getMonth() + 1, year: now.getFullYear() }),
         ]);
         setMonths(history.months);
+        setCategoryBreakdown(breakdown.categories);
         setBudgets(budgetsData);
       } catch (err) {
         setError(err.response?.data?.error || "Couldn't load dashboard data");
@@ -116,6 +120,10 @@ export default function Dashboard() {
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <NetWorthChart months={months} />
             <CashFlowChart months={months} />
+          </div>
+
+          <div className="mt-6">
+            <CategoryBreakdownChart categories={categoryBreakdown} />
           </div>
 
           <div className="mt-6">
