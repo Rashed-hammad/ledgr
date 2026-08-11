@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Wallet, Receipt, Target, Tags, Sparkles, LogOut } from "lucide-react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Wallet,
+  Receipt,
+  Target,
+  Tags,
+  Sparkles,
+  LogOut,
+  MoreHorizontal,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
 import BudgetAlerts from "./BudgetAlerts";
+import MoreSheet from "./MoreSheet";
 import * as budgetsApi from "../api/budgets";
 
 const NAV_ITEMS = [
@@ -14,6 +24,8 @@ const NAV_ITEMS = [
   { to: "/categories", label: "Categories", icon: Tags },
   { to: "/chat", label: "Ask Ledgr", icon: Sparkles },
 ];
+
+const MOBILE_PRIMARY_PATHS = ["/dashboard", "/transactions", "/chat"];
 
 const now = new Date();
 
@@ -43,7 +55,13 @@ function tabLinkClass({ isActive }) {
 export default function AppShell({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [budgets, setBudgets] = useState([]);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const primaryNavItems = NAV_ITEMS.filter((item) => MOBILE_PRIMARY_PATHS.includes(item.to));
+  const secondaryNavItems = NAV_ITEMS.filter((item) => !MOBILE_PRIMARY_PATHS.includes(item.to));
+  const isSecondaryActive = secondaryNavItems.some((item) => location.pathname.startsWith(item.to));
 
   useEffect(() => {
     let cancelled = false;
@@ -122,14 +140,24 @@ export default function AppShell({ children }) {
         </main>
 
         <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-pistachio/50 bg-white/95 backdrop-blur md:hidden">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {primaryNavItems.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={tabLinkClass}>
               <Icon className="h-5 w-5" strokeWidth={1.8} />
               {label}
             </NavLink>
           ))}
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            className={tabLinkClass({ isActive: isSecondaryActive })}
+          >
+            <MoreHorizontal className="h-5 w-5" strokeWidth={1.8} />
+            More
+          </button>
         </nav>
       </div>
+
+      {moreOpen && <MoreSheet items={secondaryNavItems} onClose={() => setMoreOpen(false)} />}
     </div>
   );
 }
