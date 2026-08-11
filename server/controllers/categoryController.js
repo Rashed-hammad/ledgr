@@ -1,4 +1,6 @@
 import Category from "../models/Category.js";
+import Transaction from "../models/Transaction.js";
+import Budget from "../models/Budget.js";
 
 export async function listCategories(req, res) {
   const categories = await Category.find({
@@ -42,9 +44,19 @@ export async function updateCategory(req, res) {
 }
 
 export async function deleteCategory(req, res) {
-  const category = await Category.findOneAndDelete({ _id: req.params.id, user: req.userId });
+  const category = await Category.findOne({ _id: req.params.id, user: req.userId });
   if (!category) {
     return res.status(404).json({ error: "Category not found" });
   }
+
+  const [transactionInUse, budgetInUse] = await Promise.all([
+    Transaction.exists({ category: category._id }),
+    Budget.exists({ category: category._id }),
+  ]);
+  if (transactionInUse || budgetInUse) {
+    return res.status(409).json({ error: "Category is in use and can't be deleted" });
+  }
+
+  await category.deleteOne();
   res.status(204).send();
 }

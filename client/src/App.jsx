@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import Accounts from "./pages/Accounts";
 import Transactions from "./pages/Transactions";
 import Budgets from "./pages/Budgets";
+import Categories from "./pages/Categories";
 import Chat from "./pages/Chat";
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/accounts" element={<Accounts />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/budgets" element={<Budgets />} />
+        <Route path="/categories" element={<Categories />} />
         <Route path="/chat" element={<Chat />} />
       </Route>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
