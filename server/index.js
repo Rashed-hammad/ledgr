@@ -10,6 +10,7 @@ import transactionRouter from "./routes/transactions.js";
 import budgetRouter from "./routes/budgets.js";
 import chatRouter from "./routes/chat.js";
 import dashboardRouter from "./routes/dashboard.js";
+import summaryRouter from "./routes/summary.js";
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ app.use("/api/transactions", transactionRouter);
 app.use("/api/budgets", budgetRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/summary", summaryRouter);
 
 const PORT = process.env.PORT || 3000;
 

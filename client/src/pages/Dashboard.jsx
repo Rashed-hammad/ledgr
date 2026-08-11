@@ -7,6 +7,7 @@ import StatCard from "../components/dashboard/StatCard";
 import NetWorthChart from "../components/dashboard/NetWorthChart";
 import CashFlowChart from "../components/dashboard/CashFlowChart";
 import CategoryBreakdownChart from "../components/dashboard/CategoryBreakdownChart";
+import MonthlyCheckIn from "../components/dashboard/MonthlyCheckIn";
 import OverspendAlerts from "../components/dashboard/OverspendAlerts";
 import BudgetCard from "../components/budgets/BudgetCard";
 import * as dashboardApi from "../api/dashboard";
@@ -75,6 +76,8 @@ export default function Dashboard() {
           {greeting()}, {user?.name?.split(" ")[0]}
         </h1>
       </div>
+
+      <MonthlyCheckIn />
 
       {error && (
         <p className="mt-6 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
