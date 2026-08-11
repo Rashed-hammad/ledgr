@@ -1,8 +1,8 @@
 import apiClient from "./client";
 
-export function listTransactions({ account, category, type } = {}) {
+export function listTransactions({ account, category, type, from, to } = {}) {
   return apiClient
-    .get("/transactions", { params: { account, category, type } })
+    .get("/transactions", { params: { account, category, type, from, to } })
     .then((res) => res.data);
 }
 
