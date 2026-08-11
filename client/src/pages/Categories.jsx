@@ -98,10 +98,11 @@ export default function Categories() {
               <button
                 type="button"
                 onClick={() => openAddModal("expense")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-caribbean-green px-3.5 py-2 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow"
+                aria-label="Add expense category"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-caribbean-green p-2.5 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow md:px-3.5 md:py-2"
               >
                 <Plus className="h-4 w-4" strokeWidth={2} />
-                Add
+                <span className="hidden md:inline">Add</span>
               </button>
             </div>
             {expenseCategories.length === 0 ? (
@@ -128,10 +129,11 @@ export default function Categories() {
               <button
                 type="button"
                 onClick={() => openAddModal("income")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-caribbean-green px-3.5 py-2 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow"
+                aria-label="Add income category"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-caribbean-green p-2.5 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow md:px-3.5 md:py-2"
               >
                 <Plus className="h-4 w-4" strokeWidth={2} />
-                Add
+                <span className="hidden md:inline">Add</span>
               </button>
             </div>
             {incomeCategories.length === 0 ? (

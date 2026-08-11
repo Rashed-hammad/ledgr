@@ -83,10 +83,11 @@ export default function Accounts() {
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-caribbean-green px-4 py-2.5 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow"
+          aria-label="Add account"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-caribbean-green p-2.5 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow md:px-4 md:py-2.5"
         >
           <Plus className="h-4 w-4" strokeWidth={2} />
-          Add account
+          <span className="hidden md:inline">Add account</span>
         </button>
       </div>
 

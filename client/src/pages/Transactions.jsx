@@ -135,10 +135,11 @@ export default function Transactions() {
           type="button"
           onClick={openAddModal}
           disabled={activeAccounts.length === 0 || categories.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-caribbean-green px-4 py-2.5 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Add transaction"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-caribbean-green p-2.5 text-sm font-semibold text-rich-black transition hover:bg-mountain-meadow disabled:cursor-not-allowed disabled:opacity-50 md:px-4 md:py-2.5"
         >
           <Plus className="h-4 w-4" strokeWidth={2} />
-          Add transaction
+          <span className="hidden md:inline">Add transaction</span>
         </button>
       </div>
 
