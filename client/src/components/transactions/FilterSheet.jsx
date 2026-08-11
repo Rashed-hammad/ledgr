@@ -20,10 +20,6 @@ export default function FilterSheet({
   setFilterAccount,
   filterCategory,
   setFilterCategory,
-  dateFrom,
-  setDateFrom,
-  dateTo,
-  setDateTo,
   onClear,
   onClose,
 }) {
@@ -113,7 +109,7 @@ export default function FilterSheet({
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
-          className={`mb-4 ${selectClass}`}
+          className={`mb-6 ${selectClass}`}
         >
           <option value="all">All categories</option>
           {categories.map((c) => (
@@ -122,24 +118,6 @@ export default function FilterSheet({
             </option>
           ))}
         </select>
-
-        <p className="mb-1.5 text-sm font-medium text-rich-black">Date range</p>
-        <div className="mb-6 grid grid-cols-2 gap-3">
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            aria-label="From date"
-            className={selectClass}
-          />
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            aria-label="To date"
-            className={selectClass}
-          />
-        </div>
 
         <button
           type="button"

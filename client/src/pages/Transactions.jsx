@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search, SlidersHorizontal } from "lucide-react";
 import AppShell from "../components/AppShell";
 import Modal from "../components/Modal";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -10,6 +10,7 @@ import * as transactionsApi from "../api/transactions";
 import * as accountsApi from "../api/accounts";
 import * as categoriesApi from "../api/categories";
 import { formatCurrency } from "../utils/currency";
+import { MONTH_NAMES } from "../utils/dates";
 
 const TYPE_FILTERS = [
   { value: "all", label: "All" },
@@ -18,8 +19,20 @@ const TYPE_FILTERS = [
   { value: "transfer", label: "Transfer" },
 ];
 
+const now = new Date();
+
+function monthDateRange(year, month) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    from: `${year}-${pad(month)}-01`,
+    to: `${year}-${pad(month)}-${pad(lastDay)}`,
+  };
+}
+
 export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
+  const [monthTransactions, setMonthTransactions] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,8 +42,8 @@ export default function Transactions() {
   const [filterType, setFilterType] = useState("all");
   const [filterAccount, setFilterAccount] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [viewMonth, setViewMonth] = useState(now.getMonth() + 1);
+  const [viewYear, setViewYear] = useState(now.getFullYear());
   const [searchQuery, setSearchQuery] = useState("");
   const [pendingDelete, setPendingDelete] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -42,7 +55,30 @@ export default function Transactions() {
   useEffect(() => {
     if (!loading) loadTransactions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterType, filterAccount, filterCategory, dateFrom, dateTo]);
+  }, [filterType, filterAccount, filterCategory, viewMonth, viewYear]);
+
+  useEffect(() => {
+    if (!loading) loadMonthSummary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewMonth, viewYear]);
+
+  function goToPreviousMonth() {
+    if (viewMonth === 1) {
+      setViewMonth(12);
+      setViewYear((y) => y - 1);
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+  }
+
+  function goToNextMonth() {
+    if (viewMonth === 12) {
+      setViewMonth(1);
+      setViewYear((y) => y + 1);
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+  }
 
   async function loadAll() {
     setLoading(true);
@@ -54,8 +90,12 @@ export default function Transactions() {
       ]);
       setAccounts(accountsData);
       setCategories(categoriesData);
-      const transactionsData = await transactionsApi.listTransactions(buildFilters());
+      const [transactionsData, monthData] = await Promise.all([
+        transactionsApi.listTransactions(buildFilters()),
+        transactionsApi.listTransactions(monthDateRange(viewYear, viewMonth)),
+      ]);
       setTransactions(transactionsData);
+      setMonthTransactions(monthData);
     } catch (err) {
       setError(err.response?.data?.error || "Couldn't load transactions");
     } finally {
@@ -73,13 +113,23 @@ export default function Transactions() {
     }
   }
 
+  async function loadMonthSummary() {
+    try {
+      const data = await transactionsApi.listTransactions(monthDateRange(viewYear, viewMonth));
+      setMonthTransactions(data);
+    } catch (err) {
+      setError(err.response?.data?.error || "Couldn't load transactions");
+    }
+  }
+
   function buildFilters() {
+    const { from, to } = monthDateRange(viewYear, viewMonth);
     return {
       type: filterType === "all" ? undefined : filterType,
       account: filterAccount === "all" ? undefined : filterAccount,
       category: filterCategory === "all" ? undefined : filterCategory,
-      from: dateFrom || undefined,
-      to: dateTo || undefined,
+      from,
+      to,
     };
   }
 
@@ -107,22 +157,18 @@ export default function Transactions() {
     filterType !== "all",
     filterAccount !== "all",
     filterCategory !== "all",
-    dateFrom !== "",
-    dateTo !== "",
   ].filter(Boolean).length;
 
   function clearFilters() {
     setFilterType("all");
     setFilterAccount("all");
     setFilterCategory("all");
-    setDateFrom("");
-    setDateTo("");
   }
 
-  const totalIncome = visibleTransactions
+  const totalIncome = monthTransactions
     .filter((t) => t.type === "income")
     .reduce((sum, t) => sum + t.amount, 0);
-  const totalExpense = visibleTransactions
+  const totalExpense = monthTransactions
     .filter((t) => t.type === "expense")
     .reduce((sum, t) => sum + t.amount, 0);
 
@@ -142,21 +188,22 @@ export default function Transactions() {
   }
 
   async function handleCreate(values) {
-    const transaction = await transactionsApi.createTransaction(values);
-    setTransactions((prev) => [transaction, ...prev]);
+    await transactionsApi.createTransaction(values);
     closeModal();
+    await Promise.all([loadTransactions(), loadMonthSummary()]);
   }
 
   async function handleUpdate(values) {
-    const transaction = await transactionsApi.updateTransaction(editingTransaction._id, values);
-    setTransactions((prev) => prev.map((t) => (t._id === transaction._id ? transaction : t)));
+    await transactionsApi.updateTransaction(editingTransaction._id, values);
     closeModal();
+    await Promise.all([loadTransactions(), loadMonthSummary()]);
   }
 
   async function confirmDelete() {
     await transactionsApi.deleteTransaction(pendingDelete._id);
     setTransactions((prev) => prev.filter((t) => t._id !== pendingDelete._id));
     setPendingDelete(null);
+    await loadMonthSummary();
   }
 
   return (
@@ -194,6 +241,26 @@ export default function Transactions() {
           </div>
         </div>
       )}
+
+      <div className="mb-6 flex items-center justify-center gap-4">
+        <button
+          type="button"
+          onClick={goToPreviousMonth}
+          className="rounded-lg p-2 text-stone transition hover:bg-anti-flash-white hover:text-rich-black"
+        >
+          <ChevronLeft className="h-5 w-5" strokeWidth={1.8} />
+        </button>
+        <p className="w-40 text-center text-sm font-semibold text-rich-black">
+          {MONTH_NAMES[viewMonth - 1]} {viewYear}
+        </p>
+        <button
+          type="button"
+          onClick={goToNextMonth}
+          className="rounded-lg p-2 text-stone transition hover:bg-anti-flash-white hover:text-rich-black"
+        >
+          <ChevronRight className="h-5 w-5" strokeWidth={1.8} />
+        </button>
+      </div>
 
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1">
@@ -267,21 +334,6 @@ export default function Transactions() {
             </option>
           ))}
         </select>
-
-        <input
-          type="date"
-          value={dateFrom}
-          onChange={(e) => setDateFrom(e.target.value)}
-          aria-label="From date"
-          className="rounded-lg border border-pistachio/70 bg-white px-3.5 py-2 text-sm text-rich-black outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
-        />
-        <input
-          type="date"
-          value={dateTo}
-          onChange={(e) => setDateTo(e.target.value)}
-          aria-label="To date"
-          className="rounded-lg border border-pistachio/70 bg-white px-3.5 py-2 text-sm text-rich-black outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
-        />
       </div>
 
       {error && (
@@ -297,9 +349,9 @@ export default function Transactions() {
           <p className="text-sm text-stone">
             {activeAccounts.length === 0
               ? "Add an account first, then log your first transaction."
-              : transactions.length > 0
+              : searchQuery.trim() && transactions.length > 0
                 ? "No transactions match your search."
-                : "No transactions yet. Add your first one to get started."}
+                : `No transactions in ${MONTH_NAMES[viewMonth - 1]} ${viewYear}.`}
           </p>
         </div>
       ) : (
@@ -354,10 +406,6 @@ export default function Transactions() {
           setFilterAccount={setFilterAccount}
           filterCategory={filterCategory}
           setFilterCategory={setFilterCategory}
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
           onClear={clearFilters}
           onClose={() => setFilterSheetOpen(false)}
         />
