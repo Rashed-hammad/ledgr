@@ -1,6 +1,8 @@
+import crypto from "crypto";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { sendPasswordResetEmail } from "../services/email.js";
 
 function signToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -48,6 +50,60 @@ export async function login(req, res) {
   const token = signToken(user._id);
   res.json({
     token,
+    user: { id: user._id, name: user.name, email: user.email },
+  });
+}
+
+function hashResetToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+export async function forgotPassword(req, res) {
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ error: "email is required" });
+  }
+
+  const user = await User.findOne({ email });
+  if (user) {
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    user.resetPasswordTokenHash = hashResetToken(rawToken);
+    user.resetPasswordExpires = Date.now() + 60 * 60 * 1000;
+    await user.save();
+
+    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
+    await sendPasswordResetEmail(user.email, resetUrl);
+  }
+
+  res.json({ message: "If an account exists for that email, we've sent a reset link." });
+}
+
+export async function resetPassword(req, res) {
+  const { token } = req.params;
+  const { password } = req.body;
+
+  if (!password) {
+    return res.status(400).json({ error: "password is required" });
+  }
+
+  const user = await User.findOne({
+    resetPasswordTokenHash: hashResetToken(token),
+    resetPasswordExpires: { $gt: Date.now() },
+  });
+
+  if (!user) {
+    return res.status(400).json({ error: "This reset link is invalid or has expired." });
+  }
+
+  user.passwordHash = await bcrypt.hash(password, 10);
+  user.resetPasswordTokenHash = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
+
+  const jwtToken = signToken(user._id);
+  res.json({
+    token: jwtToken,
     user: { id: user._id, name: user.name, email: user.email },
   });
 }

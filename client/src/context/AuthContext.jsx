@@ -8,19 +8,21 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getToken());
   const [user, setUser] = useState(() => getUser());
 
-  async function login(credentials) {
-    const data = await authApi.login(credentials);
+  function applySession(data) {
     setAuth(data);
     setToken(data.token);
     setUser(data.user);
+  }
+
+  async function login(credentials) {
+    const data = await authApi.login(credentials);
+    applySession(data);
     return data;
   }
 
   async function signup(payload) {
     const data = await authApi.signup(payload);
-    setAuth(data);
-    setToken(data.token);
-    setUser(data.user);
+    applySession(data);
     return data;
   }
 
@@ -30,7 +32,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  const value = { user, token, isAuthenticated: !!token, login, signup, logout };
+  const value = { user, token, isAuthenticated: !!token, login, signup, logout, setSession: applySession };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

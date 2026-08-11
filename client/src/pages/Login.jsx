@@ -47,9 +47,14 @@ export default function Login() {
           className="w-full mb-4 rounded-lg border border-pistachio/70 bg-white px-3.5 py-2.5 text-sm text-rich-black placeholder:text-stone outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
         />
 
-        <label htmlFor="password" className="block text-sm font-medium text-rich-black mb-1.5">
-          Password
-        </label>
+        <div className="flex items-center justify-between mb-1.5">
+          <label htmlFor="password" className="block text-sm font-medium text-rich-black">
+            Password
+          </label>
+          <Link to="/forgot-password" className="text-sm font-medium text-bangladesh-green hover:text-forest">
+            Forgot password?
+          </Link>
+        </div>
         <input
           id="password"
           type="password"
