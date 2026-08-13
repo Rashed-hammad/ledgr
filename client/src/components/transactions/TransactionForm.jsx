@@ -20,20 +20,27 @@ export default function TransactionForm({
     initialValues?.account || accounts[0]?._id || "",
   );
   const [category, setCategory] = useState(
-    initialValues?.category || categories.find((c) => c.type === type)?._id || "",
+    initialValues?.category ||
+      categories.find((c) => c.type === type)?._id ||
+      "",
   );
   const [toAccount, setToAccount] = useState(
-    initialValues?.toAccount || accounts.find((a) => a._id !== account)?._id || "",
+    initialValues?.toAccount ||
+      accounts.find((a) => a._id !== account)?._id ||
+      "",
   );
   const [amount, setAmount] = useState(
     initialValues?.amount !== undefined ? String(initialValues.amount) : "",
   );
-  const [description, setDescription] = useState(initialValues?.description || "");
+  const [description, setDescription] = useState(
+    initialValues?.description || "",
+  );
   const [date, setDate] = useState(
-    initialValues?.date ? toDateInputValue(initialValues.date) : toDateInputValue(new Date()),
+    initialValues?.date
+      ? toDateInputValue(initialValues.date)
+      : toDateInputValue(new Date()),
   );
   const [notes, setNotes] = useState(initialValues?.notes || "");
-  const [isRecurring, setIsRecurring] = useState(initialValues?.isRecurring || false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -41,7 +48,9 @@ export default function TransactionForm({
 
   function handleTypeChange(nextType) {
     setType(nextType);
-    const stillValid = categories.some((c) => c._id === category && c.type === nextType);
+    const stillValid = categories.some(
+      (c) => c._id === category && c.type === nextType,
+    );
     if (!stillValid) {
       setCategory(categories.find((c) => c.type === nextType)?._id || "");
     }
@@ -82,7 +91,6 @@ export default function TransactionForm({
         description: description.trim(),
         date,
         notes: notes.trim() || undefined,
-        isRecurring,
       });
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong");
@@ -107,7 +115,11 @@ export default function TransactionForm({
               type="button"
               disabled={disabled}
               onClick={() => handleTypeChange(value)}
-              title={disabled ? "Add a second account to enable transfers" : undefined}
+              title={
+                disabled
+                  ? "Add a second account to enable transfers"
+                  : undefined
+              }
               className={`rounded-lg py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                 type === value
                   ? "bg-caribbean-green text-rich-black"
@@ -120,7 +132,10 @@ export default function TransactionForm({
         })}
       </div>
 
-      <label htmlFor="tx-description" className="mb-1.5 block text-sm font-medium text-rich-black">
+      <label
+        htmlFor="tx-description"
+        className="mb-1.5 block text-sm font-medium text-rich-black"
+      >
         Description
       </label>
       <input
@@ -133,7 +148,10 @@ export default function TransactionForm({
         className="mb-4 w-full rounded-lg border border-pistachio/70 bg-white px-3.5 py-2.5 text-sm text-rich-black placeholder:text-stone outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
       />
 
-      <label htmlFor="tx-amount" className="mb-1.5 block text-sm font-medium text-rich-black">
+      <label
+        htmlFor="tx-amount"
+        className="mb-1.5 block text-sm font-medium text-rich-black"
+      >
         Amount
       </label>
       <input
@@ -147,7 +165,10 @@ export default function TransactionForm({
         className="mb-4 w-full rounded-lg border border-pistachio/70 bg-white px-3.5 py-2.5 text-sm text-rich-black placeholder:text-stone outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
       />
 
-      <label htmlFor="tx-account" className="mb-1.5 block text-sm font-medium text-rich-black">
+      <label
+        htmlFor="tx-account"
+        className="mb-1.5 block text-sm font-medium text-rich-black"
+      >
         {type === "transfer" ? "From account" : "Account"}
       </label>
       <select
@@ -165,7 +186,10 @@ export default function TransactionForm({
 
       {type === "transfer" ? (
         <>
-          <label htmlFor="tx-to-account" className="mb-1.5 block text-sm font-medium text-rich-black">
+          <label
+            htmlFor="tx-to-account"
+            className="mb-1.5 block text-sm font-medium text-rich-black"
+          >
             To account
           </label>
           <select
@@ -185,7 +209,10 @@ export default function TransactionForm({
         </>
       ) : (
         <>
-          <label htmlFor="tx-category" className="mb-1.5 block text-sm font-medium text-rich-black">
+          <label
+            htmlFor="tx-category"
+            className="mb-1.5 block text-sm font-medium text-rich-black"
+          >
             Category
           </label>
           <select
@@ -203,7 +230,10 @@ export default function TransactionForm({
         </>
       )}
 
-      <label htmlFor="tx-date" className="mb-1.5 block text-sm font-medium text-rich-black">
+      <label
+        htmlFor="tx-date"
+        className="mb-1.5 block text-sm font-medium text-rich-black"
+      >
         Date
       </label>
       <input
@@ -215,7 +245,10 @@ export default function TransactionForm({
         className="mb-4 w-full rounded-lg border border-pistachio/70 bg-white px-3.5 py-2.5 text-sm text-rich-black outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
       />
 
-      <label htmlFor="tx-notes" className="mb-1.5 block text-sm font-medium text-rich-black">
+      <label
+        htmlFor="tx-notes"
+        className="mb-1.5 block text-sm font-medium text-rich-black"
+      >
         Notes <span className="font-normal text-stone">(optional)</span>
       </label>
       <textarea
@@ -226,17 +259,7 @@ export default function TransactionForm({
         className="mb-4 w-full rounded-lg border border-pistachio/70 bg-white px-3.5 py-2.5 text-sm text-rich-black placeholder:text-stone outline-none transition focus:border-caribbean-green focus:ring-4 focus:ring-caribbean-green/15"
       />
 
-      <label className="mb-6 flex items-center gap-2 text-sm font-medium text-rich-black">
-        <input
-          type="checkbox"
-          checked={isRecurring}
-          onChange={(e) => setIsRecurring(e.target.checked)}
-          className="h-4 w-4 rounded border-pistachio/70 text-caribbean-green focus:ring-caribbean-green/40"
-        />
-        Recurring transaction
-      </label>
-
-      <div className="flex gap-3">
+      <div className="mt-2 flex gap-3">
         <button
           type="button"
           onClick={onCancel}
